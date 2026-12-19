@@ -1,0 +1,410 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account data and coin balance isolated from public discovery.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "coins": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "coins", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public social discovery profile displayed in Swipe, Friends, and Live rooms without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "age": { "type": "integer" },
+        "location": { "type": "string", "maxLength": 80 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "socialHandle": { "type": "string", "maxLength": 50 },
+        "socialPlatform": { "type": "string", "enum": ["instagram", "snapchat", "none"] },
+        "photoUrl": { "type": "string", "maxLength": 350000 },
+        "photos": { "type": "array", "description": "Up to 5 profile photo URLs or paths" },
+        "videoUrl": { "type": "string", "maxLength": 2048, "description": "Optional profile video URL" },
+        "interests": { "type": "array", "description": "Up to 8 interest tags" },
+        "isDiscoverable": { "type": "boolean" },
+        "isBoosted": { "type": "boolean" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "username", "age", "location", "bio", "socialHandle", "socialPlatform", "photoUrl", "photos", "interests", "isDiscoverable", "isBoosted", "createdAt", "updatedAt"]
+    },
+    "Swipe": {
+      "title": "Swipe",
+      "description": "Records a swipe decision from one user toward another.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "direction": { "type": "string", "enum": ["like", "pass"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "direction", "createdAt"]
+    },
+    "Reaction": {
+      "title": "Reaction",
+      "description": "Photo reaction or direct message sent before or without adding as a friend.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "fromPhoto": { "type": "string", "maxLength": 350000 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetPhotoUrl": { "type": "string", "maxLength": 350000 },
+        "kind": { "type": "string", "enum": ["message", "photo_reaction", "added_you", "social_share"] },
+        "message": { "type": "string", "maxLength": 240 },
+        "emoji": { "type": "string", "maxLength": 16 },
+        "revealed": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromName", "fromPhoto", "toUid", "targetPhotoUrl", "kind", "message", "emoji", "revealed", "status", "createdAt", "updatedAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Friend request and accepted friendship state between two users.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "description": "Two participant UIDs" },
+        "requesterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "requesterId", "recipientId", "status", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct messaging thread between two matched or added friends.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "description": "Two participant UIDs" },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "lastSenderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "lastMessageDeliveredAt": { "type": "string", "format": "date-time" },
+        "lastMessageSeenAt": { "type": "string", "format": "date-time" },
+        "hiddenForUids": { "type": "array", "description": "Up to 2 participant UIDs who deleted/hid this conversation from their list" },
+        "clearedAtByUid": { "type": "object", "description": "Map of participant UID to timestamp before which messages are cleared for that participant" }
+      },
+      "required": ["participants", "lastMessage", "lastSenderId", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual chat message inside a conversation with support for delivery/read receipts, timed edits, delete for me/everyone, archived deleted copies for admin oversight, replies, and forwarding.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "participants": { "type": "array", "description": "Two participant UIDs" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "maxLength": 1000 },
+        "mediaUrl": { "type": "string", "maxLength": 350000 },
+        "clientSentAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "deliveredAt": { "type": "string", "format": "date-time" },
+        "seenAt": { "type": "string", "format": "date-time" },
+        "editedAt": { "type": "string", "format": "date-time" },
+        "deletedForEveryone": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "deletedByUid": { "type": "string", "maxLength": 128 },
+        "deletedByAdmin": { "type": "boolean" },
+        "archivedText": { "type": "string", "maxLength": 1000 },
+        "archivedMediaUrl": { "type": "string", "maxLength": 350000 },
+        "hiddenForUids": { "type": "array", "description": "Up to 2 UIDs that deleted this message for themselves" },
+        "replyPreview": { "type": "string", "maxLength": 200 },
+        "isForwarded": { "type": "boolean" },
+        "callEvent": { "type": "string", "maxLength": 160 },
+        "isSticker": { "type": "boolean" },
+        "stickerName": { "type": "string", "maxLength": 60 },
+        "stickerAudioUrl": { "type": "string", "maxLength": 220000 },
+        "reactions": { "type": "object", "description": "Map of participant UID to reaction emoji" }
+      },
+      "required": ["conversationId", "participants", "senderId", "text", "mediaUrl", "createdAt"]
+    },
+    "CarromProfile": {
+      "title": "CarromProfile",
+      "description": "Public Carrom competitive stats, ranking ELO, XP level, equipped cosmetics, and achievement badges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "username": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "photoUrl": { "type": "string", "maxLength": 350000 },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "elo": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "matchesPlayed": { "type": "integer" },
+        "coinsPocketed": { "type": "integer" },
+        "queensCovered": { "type": "integer" },
+        "winStreak": { "type": "integer" },
+        "bestStreak": { "type": "integer" },
+        "equippedStriker": { "type": "string", "maxLength": 48 },
+        "equippedBoard": { "type": "string", "maxLength": 48 },
+        "badges": { "type": "array", "description": "Up to 16 achievement badge IDs" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "displayName", "username", "photoUrl", "xp", "level", "elo",
+        "wins", "losses", "matchesPlayed", "coinsPocketed", "queensCovered",
+        "winStreak", "bestStreak", "equippedStriker", "equippedBoard", "badges",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "CarromVault": {
+      "title": "CarromVault",
+      "description": "Private Carrom cosmetic inventory, daily rewards streak, audio/vibration preferences, and blocked users.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "virtualCoins": { "type": "integer" },
+        "unlockedStrikers": { "type": "array", "description": "Unlocked striker skin IDs" },
+        "unlockedBoards": { "type": "array", "description": "Unlocked board theme IDs" },
+        "lastDailyClaimDate": { "type": "string", "maxLength": 16 },
+        "dailyStreak": { "type": "integer" },
+        "blockedUids": { "type": "array", "description": "Blocked player UIDs" },
+        "soundEnabled": { "type": "boolean" },
+        "vibrationEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "virtualCoins", "unlockedStrikers", "unlockedBoards",
+        "lastDailyClaimDate", "dailyStreak", "blockedUids",
+        "soundEnabled", "vibrationEnabled", "createdAt", "updatedAt"
+      ]
+    },
+    "CarromMatchRecord": {
+      "title": "CarromMatchRecord",
+      "description": "Completed Carrom match log for player win/loss history and statistics.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["quick_1v1", "private", "friends", "practice", "doubles"] },
+        "ruleset": { "type": "string", "enum": ["official", "casual"] },
+        "participantUids": { "type": "array", "description": "Up to 4 participant UIDs" },
+        "winnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "winnerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "shotsCount": { "type": "integer" },
+        "durationSec": { "type": "integer" },
+        "summary": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "matchId", "mode", "ruleset", "participantUids",
+        "winnerUid", "winnerName", "shotsCount", "durationSec",
+        "summary", "createdAt"
+      ]
+    },
+    "CarromReport": {
+      "title": "CarromReport",
+      "description": "Player safety report filed from a Carrom match.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetUid", "matchId", "reason", "createdAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Moderator role grant document for trusted administrators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "grantedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "grantedByUid", "createdAt"]
+    },
+    "ModerationBan": {
+      "title": "ModerationBan",
+      "description": "Account suspension or ban status enforced across live rooms, games, and chats.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["banned", "active"] },
+        "bannedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bannedByEmail": { "type": "string", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "reason", "status", "bannedByUid", "bannedByEmail", "createdAt", "updatedAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "Safety report across direct chat, reactions, live rooms, profiles, or Carrom matches.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["chat", "live", "reaction", "profile", "carrom"] },
+        "contextId": { "type": "string", "maxLength": 260 },
+        "contextSummary": { "type": "string", "maxLength": 300 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] },
+        "reviewedByUid": { "type": "string", "maxLength": 128 },
+        "resolutionNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetUid", "category", "contextId", "contextSummary", "reason", "status", "reviewedByUid", "resolutionNote", "createdAt", "updatedAt"]
+    },
+    "ModerationLog": {
+      "title": "ModerationLog",
+      "description": "Immutable audit log of moderator actions.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "targetType": { "type": "string", "enum": ["room", "carrom", "user", "message", "reaction", "report", "admin"] },
+        "targetId": { "type": "string", "maxLength": 260 },
+        "details": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "adminEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    },
+    "UserSticker": {
+      "title": "UserSticker",
+      "description": "Custom-created, WhatsApp-imported, or favorited sticker (with optional sound clip) owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "packName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 220000 },
+        "audioUrl": { "type": "string", "maxLength": 220000 },
+        "isFavorite": { "type": "boolean" },
+        "lastUsedMs": { "type": "integer" },
+        "source": { "type": "string", "enum": ["created", "imported", "saved"] },
+        "tags": { "type": "array", "description": "Up to 8 sticker search tags" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "packName", "imageUrl", "audioUrl", "isFavorite", "createdAt", "updatedAt"]
+    },
+    "MessageAccessGrant": {
+      "title": "MessageAccessGrant",
+      "description": "Consent-based read-only permission allowing a trusted partner or close contact to view messages in an owner's account without replying or modifying anything.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "granted", "declined", "revoked"] },
+        "note": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "grantedAt": { "type": "string", "format": "date-time" },
+        "revokedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "viewerUid", "status", "createdAt", "updatedAt"]
+    },
+    "MessageAccessViewerIndex": {
+      "title": "MessageAccessViewerIndex",
+      "description": "Atomically synchronized index of account owners who have currently granted read-only message access to a viewer.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUids": { "type": "array", "description": "Up to 20 owner UIDs currently granting read-only access" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "ownerUids", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/usersPrivate/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private account document containing email and coin balance."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public profile visible in discovery, friends, and live rooms."
+    },
+    "/swipes/{swipeId}": {
+      "schema": { "$ref": "#/entities/Swipe" },
+      "description": "Swipe history records."
+    },
+    "/reactions/{reactionId}": {
+      "schema": { "$ref": "#/entities/Reaction" },
+      "description": "Photo reactions and pre-match messages."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Friend requests and accepted friendships."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Direct chat conversation metadata."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Chat messages belonging to a conversation."
+    },
+    "/carromProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/CarromProfile" },
+      "description": "Public Carrom leaderboard profile and progression stats."
+    },
+    "/carromVault/{userId}": {
+      "schema": { "$ref": "#/entities/CarromVault" },
+      "description": "Private Carrom cosmetic inventory, virtual coins, daily streak, and block list."
+    },
+    "/carromMatches/{matchId}": {
+      "schema": { "$ref": "#/entities/CarromMatchRecord" },
+      "description": "Completed Carrom match summaries accessible to participants."
+    },
+    "/carromReports/{reportId}": {
+      "schema": { "$ref": "#/entities/CarromReport" },
+      "description": "Player safety and conduct reports."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Granted moderator role documents."
+    },
+    "/moderationBans/{userId}": {
+      "schema": { "$ref": "#/entities/ModerationBan" },
+      "description": "User suspension and ban status records."
+    },
+    "/moderationReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Cross-platform safety reports queued for moderator review."
+    },
+    "/moderationLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ModerationLog" },
+      "description": "Immutable audit trail of all moderator actions."
+    },
+    "/userStickers/{stickerId}": {
+      "schema": { "$ref": "#/entities/UserSticker" },
+      "description": "Custom, imported, and favorited user stickers synced across devices."
+    },
+    "/messageAccessGrants/{grantId}": {
+      "schema": { "$ref": "#/entities/MessageAccessGrant" },
+      "description": "Requests, active read-only grants, declines, and revocations for viewing another user's messages."
+    },
+    "/messageAccessViewerIndex/{viewerUid}": {
+      "schema": { "$ref": "#/entities/MessageAccessViewerIndex" },
+      "description": "Atomically maintained index of owners currently granting read-only conversation access to viewerUid."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Knect",
+  "description": "Social discovery, photo reactions, real-time messaging, and live multi-user video, audio, and screen-sharing rooms.",
+  "requestFramePermissions": ["camera", "microphone", "display-capture"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

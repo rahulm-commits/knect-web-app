@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Knect</string>
+    <!-- Update this to your deployed Knect HTTPS URL (or keep 10.0.2.2:3000 for local emulator dev server) -->
+    <string name="knect_server_url">http://10.0.2.2:3000</string>
+</resources>
